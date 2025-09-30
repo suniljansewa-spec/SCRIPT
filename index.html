@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>October 2025 — YouTube Scripts (SPCK HTML Series) — Rahul</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#94a3b8; --accent:#38bdf8; --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02); --text:#e6eef8;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(56,189,248,0.07), transparent 8%),
+        radial-gradient(1000px 500px at 90% 90%, rgba(99,102,241,0.03), transparent 10%),
+        var(--bg);
+      color:var(--text); -webkit-font-smoothing:antialiased;
+    }
+
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:blur(6px);
+      background:linear-gradient(180deg, rgba(3,7,18,0.6), rgba(3,7,18,0.45));
+      border-bottom:1px solid rgba(255,255,255,0.03); padding:14px 20px; display:flex; gap:12px; align-items:center;
+    }
+    .brand{display:flex; gap:12px; align-items:center}
+    .logo{
+      width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c3aed);
+      display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; color:#012;
+      box-shadow: 0 6px 24px rgba(56,189,248,0.06), inset 0 -8px 18px rgba(255,255,255,0.02);
+    }
+    h1{margin:0;font-size:16px}
+    p.lead{margin:0;color:var(--muted); font-size:13px}
+
+    .controls{margin-left:auto; display:flex; gap:8px; align-items:center}
+    .search{
+      display:flex; gap:8px; align-items:center; background:var(--glass); padding:8px;border-radius:10px;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .search input{background:transparent;border:0;color:var(--text);outline:none;width:220px}
+    .btn{background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01)); padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03); cursor:pointer;color:var(--text); font-weight:600}
+    .small{padding:6px 10px;font-size:13px}
+
+    main{padding:22px; max-width:1200px; margin:0 auto}
+
+    .calendar{
+      display:grid; grid-template-columns: repeat(7, 1fr); gap:12px;
+      margin-top:18px;
+    }
+    .day{
+      background:linear-gradient(180deg,var(--card), rgba(255,255,255,0.02));
+      padding:14px;border-radius:12px; min-height:130px; display:flex; flex-direction:column; justify-content:space-between;
+      border:1px solid var(--glass-2); position:relative; overflow:hidden;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .day:hover{transform:translateY(-6px); box-shadow: 0 12px 40px rgba(2,6,23,0.5)}
+    .date{font-weight:700; font-size:14px}
+    .vtitle{margin-top:8px;font-size:13px; font-weight:700; color:#dbeafe}
+    .vdesc{margin-top:6px;color:var(--muted); font-size:12px; line-height:1.3}
+
+    .badge{position:absolute; right:10px; top:10px; font-size:12px; background:rgba(255,255,255,0.04); padding:6px 8px;border-radius:10px; color:var(--muted); border:1px solid rgba(255,255,255,0.02)}
+
+    /* Modal */
+    .modal-backdrop{position:fixed; inset:0; background:rgba(2,6,23,0.6); display:none; align-items:center; justify-content:center; z-index:80}
+    .modal{width:min(920px,96%); max-height:90vh; overflow:auto; background:linear-gradient(180deg,#071028, #07122a); border-radius:12px; padding:18px; border:1px solid rgba(255,255,255,0.04)}
+    .modal h2{margin:0 0 8px}
+    .script-block{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:12px; border-radius:10px; margin-top:8px; border:1px solid rgba(255,255,255,0.02)}
+    pre{white-space:pre-wrap; margin:0; font-family:inherit; font-size:14px; color:var(--text)}
+    .meta{display:flex; gap:8px; align-items:center; color:var(--muted); font-size:13px; margin-top:6px}
+
+    .actions{display:flex; gap:8px; margin-top:12px}
+    .copy{background:linear-gradient(90deg,var(--accent), #7c3aed); border:0; color:#021; font-weight:700}
+    .download{background:transparent; border:1px solid rgba(255,255,255,0.06)}
+    .print{background:transparent; border:1px dashed rgba(255,255,255,0.04)}
+
+    footer{margin-top:28px; padding:18px; color:var(--muted); text-align:center; font-size:13px}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .calendar{grid-template-columns: repeat(2, 1fr)}
+      .search input{width:120px}
+    }
+    @media (max-width:480px){
+      .calendar{grid-template-columns: repeat(1, 1fr)}
+      header{padding:12px}
+      .logo{width:40px;height:40px;font-size:16px}
+    }
+
+    /* subtle animations */
+    .pulse{animation:pulse 4s infinite}
+    @keyframes pulse{0%{transform:translateY(0)}50%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">R</div>
+      <div>
+        <h1>SPCK HTML Series — October 2025</h1>
+        <p class="lead">31 ✦ फनी यूट्यूब-रेडी स्क्रिप्ट्स — Intro / Mid / Outro — Rahul</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.2" /></svg>
+        <input id="search" placeholder="खोजें — टाइटल या कीवर्ड (उदा: Dark Mode)" />
+      </div>
+      <button class="btn small" id="toggleTheme">Dark / Light</button>
+      <button class="btn small" id="printAll">Print</button>
+      <button class="btn small" id="downloadAll">Download TXT</button>
+    </div>
+  </header>
+
+  <main>
+    <p style="color:var(--muted); font-size:13px; margin:0 0 10px">क्लिक कर के किसी भी दिन की पूरी स्क्रिप्ट खोलें — कॉपी, डाउनलोड या प्रिंट कर सकते हैं।</p>
+
+    <section class="calendar" id="calendar">
+      <!-- Days will be injected by JS -->
+    </section>
+
+    <footer>© Rahul • SPCK HTML Series — सभी स्क्रिप्ट हिन्दी में, फनी और शूट-रेडी।</footer>
+  </main>
+
+  <div class="modal-backdrop" id="modalBk">
+    <div class="modal" role="dialog" aria-modal="true" id="modal">
+      <h2 id="mTitle">Video Title</h2>
+      <div class="meta">
+        <div id="mDate">Date</div>
+        <div style="margin-left:auto; color:var(--muted)">Use "Copy" to copy script</div>
+      </div>
+
+      <div class="script-block">
+        <h3>🎬 Intro</h3>
+        <pre id="mIntro">Intro text</pre>
+      </div>
+      <div class="script-block">
+        <h3>🎯 Mid</h3>
+        <pre id="mMid">Mid text</pre>
+      </div>
+      <div class="script-block">
+        <h3>🚀 Outro</h3>
+        <pre id="mOutro">Outro text</pre>
+      </div>
+
+      <div class="actions">
+        <button class="btn copy" id="copyScript">COPY FULL SCRIPT</button>
+        <button class="btn download" id="downloadScript">Download .txt</button>
+        <button class="btn print" id="printScript">Print</button>
+        <button class="btn" id="closeModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data: 31 scripts (Intro / Mid / Outro) in Hindi (funny, YouTube-ready).
+    const items = [
+      {
+        date: "01-Oct-2025", title: "SPCK में पहला HTML पेज बनाओ मजेदार अंदाज़ में",
+        intro: "क्या हाल है कोडिंग के शेरों और शेरनियों! 🦁 आज SPCK एडिटर में बनाएंगे अपना पहला HTML पेज… और टेंशन मत लेना, ये उतना आसान है जितना मम्मी से चाय बनवाना! ☕😂",
+        mid: "SPCK खोलो, नया प्रोजेक्ट बनाओ और अपने टैग्स के झूले पर कूदो। HTML का बेसिक skeleton बनाओ—Head में सोच, Body में मस्ती। Hello World डालो और गर्व से बोलो—'मैंने पहला पेज बनाया!' 🎉",
+        outro: "अगर मज़ा आया तो Like ठोको 👍, Subscribe कर लो 🔔 और comment में बताओ—'मेरा पहला पेज कब दिखाऊँ?' 😂"
+      },
+      {
+        date: "02-Oct-2025", title: "HTML में Head और Body टैग का फंडा",
+        intro: "दोस्तो, Head और Body वही हैं जैसे दिमाग और पेट—दिमाग में सोच, पेट में action! 🧠🍲",
+        mid: "Head में title, meta और links रखो—ये आपकी साइट की brains हैं। Body में UI और content रखो—यहां शो होता है। एकदम सरल: Head सोचता है, Body नाचता है।",
+        outro: "अगर Head-Body की ये जोड़ी पसंद आई तो comment करो 'Brains + Belly!' और अगले वीडियो में मिलते हैं।"
+      },
+      {
+        date: "03-Oct-2025", title: "CSS लगाओ और पेज को रंगीन बनाओ",
+        intro: "CSS = Chhodo Simple Style! 😂 बिना CSS का पेज वैसा है जैसे मैगी बिना मसाला।",
+        mid: "Colors, fonts, spacing जोड़कर पेज चमका दो—जितना करोगे उतना सुंदर होगा। CSS से page वो रंग लेगा जो तुम चाहो—festival या party mood!",
+        outro: "अगर पेज चमक उठा तो Like करो और बताओ—'Holi या Diwali?' 🎉"
+      },
+      {
+        date: "04-Oct-2025", title: "Navigation Bar बनाओ SPCK में",
+        intro: "Navbar मतलब साइट का GPS—बिना इसके यूज़र भटकेगा! 🧭",
+        mid: "Simple navbar बनाओ: Home, About, Contact। स्टाइल करो ताकि nav इतना smooth हो कि user बोले 'वाह, butter लगा है!'",
+        outro: "Navbar बनाके दिखाओ और comment में कहो—'मैंने GPS दे दिया!' 😎"
+      },
+      {
+        date: "05-Oct-2025", title: "बटन को सजाओ CSS से",
+        intro: "आज बटन की शादी होगी—hover, gradient और animation की हल्दी! 👰✨",
+        mid: "Simple button पर hover effects, transitions और small micro-interactions लगाकर उसे hero बना दो। जब कोई click करे, sense of joy पैदा होना चाहिए।",
+        outro: "बटन बनाकर रिकॉर्ड भेजो—best styled button वाले को virtual high-five! ✋"
+      },
+      {
+        date: "06-Oct-2025", title: "Simple Footer Design SPCK एडिटर में",
+        intro: "Footer मतलब website की चप्पल—नीचे रहता है पर ज़रूरी है! 👡",
+        mid: "Contact info, copyright, quick links डालो। Footer को इतना आकर्षक बनाओ कि यूज़र नीचे स्क्रॉल कर के भी खुश हो।",
+        outro: "Footer बना के साझा करो और comment करो—'Footer मेरा secret weapon है!'"
+      },
+      {
+        date: "07-Oct-2025", title: "Text Animation with CSS",
+        intro: "Static text? No thanks! Text को नचाओ—CSS animation से life लो। 💃",
+        mid: "Fade-in, slide, bounce जैसी simple animations से heading और paragraphs में जान डालो। बस overdo मत करना—tasteful होना चाहिए।",
+        outro: "अगर viewers हँसे और engage हों तो video hit समझो—Subscribe कर लो! 🎯"
+      },
+      {
+        date: "08-Oct-2025", title: "HTML Forms बनाना आसान है",
+        intro: "HTML Form = वेबसाइट का ATM—नाम, नंबर, प्यार सब भरते हैं! 💌",
+        mid: "Input, label और submit button डालकर user friendly form बनाओ। placeholders और validations से भरने का experience शानदार बनाओ।",
+        outro: "Form ट्रिक आजमाकर बताओ—किसे क्या field चाहिए था जो ना दिया गया? comment करो!"
+      },
+      {
+        date: "09-Oct-2025", title: "CSS Grid से Layout Design",
+        intro: "Grid = वेबसाइट का ठेकेदार! सही layout से site लगेगी 5-star hotel जैसी। 🏨",
+        mid: "Grid rows और columns से responsive layout बनाओ—desktop और mobile दोनो में संतुलन रखें। content को organized रखो।",
+        outro: "Grid से बनाये हुए layout की screenshot भेजो—best layout को shoutout मिलेगा!"
+      },
+      {
+        date: "10-Oct-2025", title: "Image Gallery HTML+CSS में",
+        intro: "Image Gallery = वेबसाइट का फोटो-एल्बम—तस्वीरें ही कहानी बताती हैं। 📸",
+        mid: "Responsive grid gallery बनाओ, hover पर zoom या caption दिखाओ। gallery smooth हो तो user ज्यादा stay करेगा।",
+        outro: "अपनी top 3 images दिखाओ—और बताओ किस filter ने जादू किया! ✨"
+      },
+      {
+        date: "11-Oct-2025", title: "Background Image और Overlay Magic",
+        intro: "Background image + overlay = instant designer vibes! 🎬",
+        mid: "Dark overlay से readable text, light overlay से festive mood—overlay opacity पर experiment करो। सही contrast जरूरी है।",
+        outro: "अपना favorite background शेयर करो और पूरा CSS ट्रिक बताओ comment में।"
+      },
+      {
+        date: "12-Oct-2025", title: "Card Design with Shadow Effect",
+        intro: "Cards = वेबसाइट के VIP पास—drop shadows से depth बनाओ। 🃏",
+        mid: "Border-radius, box-shadow और spacing से cards को तगड़ा बनाओ। hover पर slight lift देना classy लगता है।",
+        outro: "Create एक card challenge—best card को next video में दिखाऊँगा!"
+      },
+      {
+        date: "13-Oct-2025", title: "Responsive Navbar with CSS",
+        intro: "Mobile भी, desktop भी—Navbar को दोनों पर पार्टी करनी चाहिए! 📱💻",
+        mid: "Media queries से nav collapse और hamburger menu बनाओ। transitions smooth रखें ताकि user flow बहे।",
+        outro: "Responsive navbar दिखाकर #Responsive tag लगाओ—मैं react करूँगा!"
+      },
+      {
+        date: "14-Oct-2025", title: "Stylish Heading बनाओ CSS से",
+        intro: "Heading = first impression। अगर title dull होगा तो film flop! 🎬",
+        mid: "Gradient text, underline animations, and subtle shadows से headings को royal बनाओ। readability first रखें।",
+        outro: "अगर heading का makeover पसंद आया तो like और share करना मत भूलना!"
+      },
+      {
+        date: "15-Oct-2025", title: "HTML Tables का Stylish Makeover",
+        intro: "Table = attendance register नहीं, fashion ramp हो सकता है! 📝➡️👗",
+        mid: "Striped rows, hover highlights और responsive wrapping से table को readable और classy बनाओ। small-screen पर table scroll या stacked view दें।",
+        outro: "Best styled table का screenshot भेजो—मैं feature करूँगा!"
+      },
+      {
+        date: "16-Oct-2025", title: "JavaScript Introduction for Beginners",
+        intro: "JS = वेबसाइट का दिमाग। HTML+CSS body और कपड़े, JS engine है! 🤯",
+        mid: "console.log से शुरुआत करो, variables करें समझो और छोटे छोटे interactions बनाओ—ये confidence देगा।",
+        outro: "पहला console message डालकर comment में भेजो—'मैंने कर लिया!'"
+      },
+      {
+        date: "17-Oct-2025", title: "JS से Click पर मजेदार Alert",
+        intro: "Click पर Alert = पहला जादू—User से सीधा बात करो! 🎩",
+        mid: "Button पर friendly message या playful alert दिखाओ—make it personal और funny तो retention बढ़ेगा।",
+        outro: "Apna best alert message साझा करो—सबसे funny वाले को surprise मिलेगा!"
+      },
+      {
+        date: "18-Oct-2025", title: "JavaScript Variables और Data Types",
+        intro: "Variables = डब्बे, Data Types = उसमें रखा माल। Simple, practical और fun! 🗃️",
+        mid: "Number, string, boolean समझो और small examples से clarify करो—real-world analogies से concept याद रहेंगे।",
+        outro: "एक mini-quiz दे दो—comment में answer करो और मैं check करूँगा!"
+      },
+      {
+        date: "19-Oct-2025", title: "HTML + JS Calculator Design",
+        intro: "Calculator बनाना practical और satisfying—JS से math का मज़ा! 🔢",
+        mid: "Basic operations implement करो और input validation रखो। UI simple और responsive रखो ताकि mobile पर भी मजा आए।",
+        outro: "Apni calculator ka screenshot भेजो—best UI ko feature milega!"
+      },
+      {
+        date: "20-Oct-2025", title: "Mouse Hover Effects with JS",
+        intro: "Hover effects से site में life आती है—mouse से interaction मजेदार बनाओ। 🖱️",
+        mid: "Color shifts, scale transforms या subtle popups जो JS से trigger हों—user को surprise करो पर overdo मत करो।",
+        outro: "सबसे cool hover effect दिखाओ—मैं उसको next video में mention करूँगा!"
+      },
+      {
+        date: "21-Oct-2025", title: "Form Validation JavaScript से",
+        intro: "Validation = gatekeeper। गलत data रोको और user को guide करो। 🕵️",
+        mid: "Inline error messages और friendly prompts से user को सही data भराओ—humorous messages retention बढ़ाते हैं।",
+        outro: "अपना validation message डालकर दिखाओ—सबसे helpful message को applaud करूँगा!"
+      },
+      {
+        date: "22-Oct-2025", title: "Toggle Menu with JavaScript",
+        intro: "Toggle Menu = वही तीन लाइनें जो magic से खुलती हैं—hamburger को handle करो! 🍔",
+        mid: "Accessible toggle बनाओ with aria attributes और smooth transitions—touch friendly रखें।",
+        outro: "अपने toggle का short clip भेजो—best animation को feature मिलेगा!"
+      },
+      {
+        date: "23-Oct-2025", title: "Sticky Header CSS + JS",
+        intro: "Sticky Header = आपकी वेबसाइट की मम्मी—हर जगह साथ रहती है! 😂",
+        mid: "Scroll पर header छोटा करें, shadow add करें और UX बढ़ाओ—user हमेशा navigation पाए।",
+        outro: "Sticky header बनाकर comment करो—मैं सबसे clean solution दिखाऊँगा!"
+      },
+      {
+        date: "24-Oct-2025", title: "Dark Mode Toggle Button",
+        intro: "Dark mode trend में है—एक click और site रात में चमक उठे। 🌑",
+        mid: "Color variables और prefers-color-scheme का use करो—smooth transition और remember user preference रखें।",
+        outro: "Dark mode demo दिखाओ और comment में बताओ क्या readibility बेहतर लगी?"
+      },
+      {
+        date: "25-Oct-2025", title: "Animation on Scroll with JS",
+        intro: "Scroll और elements animate—ये होता है website ka drama! 🎭",
+        mid: "IntersectionObserver से efficient animations लगाओ—lazy reveal से performance भी बनी रहती है।",
+        outro: "Apna scroll animation दिखाओ—best choreography को applause मिलेगा!"
+      },
+      {
+        date: "26-Oct-2025", title: "Image Slider with HTML CSS JS",
+        intro: "Image Slider = फोटो का roller-coaster—smooth और responsive बनाओ। 🎢",
+        mid: "Autoplay, manual nav और accessibility पर ध्यान दो—touch swipe और keyboard support भी जोड़ो।",
+        outro: "Slider का demo भेजो—मज़ेदार transition वाले को feature करूँगा!"
+      },
+      {
+        date: "27-Oct-2025", title: "Dropdown Menu with JavaScript",
+        intro: "Dropdown = डिजिटल अलमारी—सुथरे options रखो। 🚪",
+        mid: "Focus handling, keyboard navigation और close-on-outside-click जैसी अच्छी आदतें implement करो।",
+        outro: "Apne dropdown ka trick बताओ—सबसे smooth वाले को shoutout दूँगा!"
+      },
+      {
+        date: "28-Oct-2025", title: "Modal Popup Design",
+        intro: "Modal = surprise guest—sahi timing पर दिखाओ तो बहुत प्रभाव पड़ेगा। 🎁",
+        mid: "Accessible modal बनाओ: focus trap, aria roles और ESC to close। Content concise रखो—user को interrupt करके खुश कर दो।",
+        outro: "Modal demo दिखाओ और उनके creative uses बताओ—best use case को feature करूँगा!"
+      },
+      {
+        date: "29-Oct-2025", title: "Website Homepage Full Design",
+        intro: "सभी छोटी tricks जोड़कर बनाएँ एक killer homepage—first impression बहुत महत्वपूर्ण है। 🏠",
+        mid: "Hero section, clear CTAs, sections की hierarchy और fast loading—ये सब चाहिए। Mini interactions से homepage alive बनेगा।",
+        outro: "अपना homepage भेजो—best homepage स्टाइल को हमने showcase करेंगे!"
+      },
+      {
+        date: "30-Oct-2025", title: "Contact Us Page बनाओ SPCK में",
+        intro: "Contact page = 'आइए बात करें' का स्टेज—साफ और welcoming रखो। 📱",
+        mid: "Simple form, map embed (optional), and social links—trust signals डालो जैसे email protection और clear response time।",
+        outro: "Contact page बनाया तो comment में link या screenshot डालो—मैं review करूँगा!"
+      },
+      {
+        date: "31-Oct-2025", title: "Final Project: Portfolio Website",
+        intro: "Grand finale! पूरा portfolio जिसमें Intro, Projects, Contact—make it proud. 🎉",
+        mid: "Showcase projects with case studies, lightweight images और clear contact CTA—personal brand highlight करो।",
+        outro: "Portfolio बनाकर भेजो—best portfolio को special mention और feedback दूँगा!"
+      }
+    ];
+
+    // Helpers: render calendar
+    const calendarEl = document.getElementById('calendar');
+
+    function createDayCard(item, idx){
+      const el = document.createElement('article');
+      el.className = 'day';
+      el.dataset.title = item.title.toLowerCase();
+      el.dataset.date = item.date;
+      el.innerHTML = `
+        <div>
+          <div class="date">${item.date}</div>
+          <div class="vtitle">${item.title}</div>
+          <div class="vdesc">${item.intro.split('।')[0]}…</div>
+        </div>
+        <div class="badge">Video ${idx+1}</div>
+      `;
+      el.addEventListener('click', ()=> openModal(item));
+      return el;
+    }
+
+    // populate
+    items.forEach((it,i)=> calendarEl.appendChild(createDayCard(it,i)));
+
+    // Modal logic
+    const modalBk = document.getElementById('modalBk');
+    const mTitle = document.getElementById('mTitle');
+    const mDate = document.getElementById('mDate');
+    const mIntro = document.getElementById('mIntro');
+    const mMid = document.getElementById('mMid');
+    const mOutro = document.getElementById('mOutro');
+    const copyBtn = document.getElementById('copyScript');
+    const downloadBtn = document.getElementById('downloadScript');
+    const printBtn = document.getElementById('printScript');
+    const closeBtn = document.getElementById('closeModal');
+
+    function openModal(item){
+      mTitle.textContent = item.title;
+      mDate.textContent = item.date;
+      mIntro.textContent = item.intro;
+      mMid.textContent = item.mid;
+      mOutro.textContent = item.outro;
+      modalBk.style.display = 'flex';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function closeModal(){ modalBk.style.display='none' }
+    closeBtn.addEventListener('click', closeModal);
+    modalBk.addEventListener('click', (e)=>{ if(e.target===modalBk) closeModal(); });
+
+    copyBtn.addEventListener('click', ()=>{
+      const full = `Title: ${mTitle.textContent}\nDate: ${mDate.textContent}\n\nIntro:\n${mIntro.textContent}\n\nMid:\n${mMid.textContent}\n\nOutro:\n${mOutro.textContent}`;
+      navigator.clipboard.writeText(full).then(()=> {
+        copyBtn.textContent = 'COPIED ✓';
+        setTimeout(()=> copyBtn.textContent = 'COPY FULL SCRIPT', 1400);
+      });
+    });
+
+    downloadBtn.addEventListener('click', ()=>{
+      const filename = `${mDate.textContent} - ${mTitle.textContent}.txt`.replace(/[\/\\:]/g,'-');
+      const content = `Title: ${mTitle.textContent}\nDate: ${mDate.textContent}\n\nIntro:\n${mIntro.textContent}\n\nMid:\n${mMid.textContent}\n\nOutro:\n${mOutro.textContent}`;
+      const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+      a.remove(); URL.revokeObjectURL(url);
+    });
+
+    printBtn.addEventListener('click', ()=> {
+      const printWindow = window.open('', '_blank', 'width=800,height=600');
+      printWindow.document.write(`<pre style="font-family:Inter,Arial;white-space:pre-wrap">${mTitle.textContent}\n${mDate.textContent}\n\nIntro:\n${mIntro.textContent}\n\nMid:\n${mMid.textContent}\n\nOutro:\n${mOutro.textContent}</pre>`);
+      printWindow.document.close();
+      printWindow.print();
+    });
+
+    // Search filter
+    const searchInput = document.getElementById('search');
+    searchInput.addEventListener('input', (e)=>{
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('.day').forEach(d=>{
+        const title = d.dataset.title;
+        d.style.display = (!q || title.includes(q)) ? 'flex' : 'none';
+      });
+    });
+
+    // Print all
+    document.getElementById('printAll').addEventListener('click', ()=>{
+      let content = '';
+      items.forEach(it=>{
+        content += `${it.date} — ${it.title}\n\nIntro:\n${it.intro}\n\nMid:\n${it.mid}\n\nOutro:\n${it.outro}\n\n---------------------------\n\n`;
+      });
+      const w = window.open('','_blank','width=900,height=700');
+      w.document.write(`<pre style="font-family:Inter,Arial; white-space:pre-wrap;">${content}</pre>`);
+      w.document.close();
+      w.print();
+    });
+
+    // Download all txt
+    document.getElementById('downloadAll').addEventListener('click', ()=>{
+      let content = '';
+      items.forEach(it=>{
+        content += `${it.date} — ${it.title}\n\nIntro:\n${it.intro}\n\nMid:\n${it.mid}\n\nOutro:\n${it.outro}\n\n---------------------------\n\n`;
+      });
+      const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'SPCK-Oct-2025-Scripts.txt'; document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Theme toggle (simple)
+    const toggleTheme = document.getElementById('toggleTheme');
+    let light = false;
+    toggleTheme.addEventListener('click', ()=>{
+      light = !light;
+      if(light){
+        document.documentElement.style.setProperty('--bg','#f7fafc');
+        document.documentElement.style.setProperty('--card','#ffffff');
+        document.documentElement.style.setProperty('--text','#0b1220');
+        document.documentElement.style.setProperty('--muted','#475569');
+        document.documentElement.style.setProperty('--accent','#0ea5e9');
+        document.documentElement.style.setProperty('--glass','rgba(2,6,23,0.03)');
+        document.documentElement.style.setProperty('--glass-2','rgba(2,6,23,0.02)');
+      } else {
+        document.documentElement.style.setProperty('--bg','#0f1724');
+        document.documentElement.style.setProperty('--card','#0b1220');
+        document.documentElement.style.setProperty('--text','#e6eef8');
+        document.documentElement.style.setProperty('--muted','#94a3b8');
+        document.documentElement.style.setProperty('--accent','#38bdf8');
+        document.documentElement.style.setProperty('--glass','rgba(255,255,255,0.04)');
+        document.documentElement.style.setProperty('--glass-2','rgba(255,255,255,0.02)');
+      }
+    });
+
+    // Accessibility: keyboard close modal
+    document.addEventListener('keydown', (e)=> {
+      if(e.key==='Escape'){ closeModal(); }
+    });
+
+    // On load: focus search
+    window.addEventListener('load', ()=> searchInput.focus());
+
+  </script>
+</body>
+</html>
